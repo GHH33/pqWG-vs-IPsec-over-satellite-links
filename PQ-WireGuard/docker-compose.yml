@@ -1,0 +1,35 @@
+services:
+  peera:
+    build: ./peerA
+    image: pqwg-peera:latest
+    container_name: peera
+    cap_add: ["NET_ADMIN","NET_RAW"]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    environment:
+      - WGIF=wgA
+      - MY_WG_IP_CIDR=10.0.0.1/24
+      - LOG_LEVEL=verbose
+    networks:
+      pqnet:
+        ipv4_address: 172.30.0.2   
+
+  peerb:
+    build: ./peerB
+    image: pqwg-peerb:latest
+    container_name: peerb
+    cap_add: ["NET_ADMIN","NET_RAW"]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    environment:
+      - WGIF=wgB
+      - MY_WG_IP_CIDR=10.0.0.2/24
+      - LOG_LEVEL=verbose
+    networks:
+      pqnet:
+        ipv4_address: 172.30.0.3   
+
+networks:
+  pqnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
